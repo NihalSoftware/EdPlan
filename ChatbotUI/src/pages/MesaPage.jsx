@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { LuArrowRight, LuBookOpen, LuBuilding2, LuCompass, LuGitCompareArrows, LuMapPin,
-  LuMessageCircle, LuPanelLeft, LuPlus, LuSend, LuSettings2, LuSquare, LuWallet, LuX } from "react-icons/lu";
+import { LuArrowRight, LuBookOpen, LuBuilding2, LuChevronDown, LuCompass, LuGitCompareArrows, LuMapPin,
+  LuHistory, LuMessageCircle, LuPlus, LuSend, LuSettings2, LuSquare, LuWallet } from "react-icons/lu";
 import MesaReply, { MesaTable } from "../components/mesa/MesaReply.jsx";
 import { load } from "../utils/storage.js";
 import { confirmMesaAction, createConversation, deleteConversation, listScenarios,
@@ -9,13 +9,13 @@ import { confirmMesaAction, createConversation, deleteConversation, listScenario
 import "./mesa.css";
 
 const topics = [
-  ["Career Discovery", "Explore Career Paths", "Find work that fits your interests.", "Help me explore career paths", LuCompass],
-  ["Find Colleges", "Discover Colleges & Programs", "Search New Mexico’s college catalog.", "Find New Mexico colleges and programs", LuBuilding2],
-  ["Compare Programs", "Compare My Options", "Look at costs, credits, and outcomes.", "Compare colleges and programs", LuGitCompareArrows],
-  ["Education Planning", "Build My Education Plan", "Start with the courses in your program.", "Help me build an education plan", LuBookOpen],
-  ["Jobs & Employers", "Explore Local Employers", "See what sources can tell you about local work.", "Show me local employers", LuMapPin],
-  ["What If Simulations", "Try a What-If Scenario", "See how a different credit load could change your plan.", "What if I take 12 credits instead of 15?", LuSettings2],
-  ["Tuition & Financial Aid", null, null, "Help me understand tuition and financial aid", LuWallet],
+  ["Explore Career Paths", "Find work that fits your interests.", "Help me explore career paths", LuCompass],
+  ["Discover Colleges & Programs", "Search New Mexico’s college catalog.", "Find New Mexico colleges and programs", LuBuilding2],
+  ["Compare My Options", "Look at costs, credits, and outcomes.", "Compare colleges and programs", LuGitCompareArrows],
+  ["Build My Education Plan", "Start with the courses in your program.", "Help me build an education plan", LuBookOpen],
+  ["Explore Local Employers", "See what sources can tell you about local work.", "Show me local employers", LuMapPin],
+  ["Try a What-If Scenario", "See how a different credit load could change your plan.", "What if I take 12 credits instead of 15?", LuSettings2],
+  ["Tuition & Financial Aid", "Understand college costs and explore ways to pay.", "Help me understand tuition and financial aid", LuWallet],
 ];
 const starters = ["What is a credit hour?", "Which New Mexico colleges offer nursing?", "How much could college cost?"];
 const fields = [["subject", "Subject"], ["campus", "College or campus"], ["city", "City or ZIP"],
@@ -69,12 +69,11 @@ export default function MesaPage() {
   const [error, setError] = useState("");
   const [action, setAction] = useState(null);
   const [scenarioList, setScenarioList] = useState(null);
-  const [menu, setMenu] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showContext, setShowContext] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
   const request = useRef(null);
   const composer = useRef(null);
+  const historyMenu = useRef(null);
   const bottom = useRef(null);
   const dialog = useRef(null);
   const locked = busy || Boolean(pending);
@@ -110,7 +109,6 @@ export default function MesaPage() {
     setPending(item.label);
     setNotice("");
     setError("");
-    setMenu(false);
     setRetry(null);
     try {
       const current = session || await createConversation(controller.signal);
@@ -139,8 +137,10 @@ export default function MesaPage() {
   const choose = (choice) => send({ label: choice.label, input: { choice_id: choice.id, request_id: crypto.randomUUID() } });
   const newConversation = () => {
     setSession(null); setDraft(""); setNotice(""); setError(""); setRetry(null);
-    setMenu(false); setShowContext(false); setScenarioList(null);
-    composer.current?.focus();
+    setShowContext(false); setScenarioList(null);
+    historyMenu.current?.removeAttribute("open");
+    composer.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
   };
   const withSession = async (callback) => {
     if (locked) return;
@@ -151,7 +151,8 @@ export default function MesaPage() {
   };
   const open = (id) => withSession(async () => {
     const next = await openConversation({ id });
-    setSession(next); setRetry(null); setDraft(""); setMenu(false); setShowContext(false);
+    setSession(next); setRetry(null); setDraft(""); setShowContext(false);
+    historyMenu.current?.removeAttribute("open");
     setNotice(""); setScenarioList(null);
   });
   const closeDialog = () => { setAction(null); setShowDelete(false); };
@@ -181,85 +182,85 @@ export default function MesaPage() {
   });
   const turns = session?.turns || [];
 
-  return <div className={sidebarCollapsed ? "mesa-shell mesa-sidebar-collapsed" : "mesa-shell"}>
-    <aside id="mesa-conversations" className={`mesa-sidebar${menu ? " mesa-sidebar-open" : ""}`} aria-label="Mesa conversations">
-      <div className="mesa-sidebar-title"><img src="/assets/mesa-avatar.svg" alt="" width="34" height="34" /><strong>Mesa AI</strong>
-        <button type="button" className="mesa-close-menu" aria-label="Close conversations" onClick={() => setMenu(false)}><LuX /></button></div>
-      <button type="button" className="mesa-new" disabled={locked} onClick={newConversation}><LuPlus aria-hidden="true" />New Conversation</button>
-      <nav aria-label="Conversation topics">{topics.map(([name, , , question, Icon]) => <button type="button" key={name} disabled={locked} onClick={() => ask(question)}>
-        <Icon aria-hidden="true" /><span>{name}</span>
-      </button>)}</nav>
-      <div className="mesa-history">
-        <h2>Recent Conversations</h2>
-        {signedIn && recent.length ? recent.map((entry) => <button type="button" key={entry.id} disabled={locked} onClick={() => open(entry.id)}>
-          <LuMessageCircle aria-hidden="true" />{entry.title}</button>) : <p>{signedIn ? "Choose “Keep for 30 days” in a conversation to see it here." : "Sign in to keep conversations you want to revisit."}</p>}
-        {!signedIn && <Link to="/login?next=%2Fmesa">Sign in <LuArrowRight aria-hidden="true" /></Link>}
-      </div>
-    </aside>
-
-    <section className="mesa-workspace" aria-label="Mesa education and career guide">
-      <header className="mesa-toolbar">
-        <button type="button" className="mesa-menu" aria-controls="mesa-conversations" aria-expanded={menu} onClick={() => setMenu(!menu)}><LuPanelLeft aria-hidden="true" /> Conversations</button>
-        <button type="button" className="mesa-desktop-menu" aria-controls="mesa-conversations"
-          aria-expanded={!sidebarCollapsed} onClick={() => setSidebarCollapsed(!sidebarCollapsed)}>
-          <LuPanelLeft aria-hidden="true" /> {sidebarCollapsed ? "Show conversations" : "Hide conversations"}
+  return <section className="mesa-shell" aria-label="Mesa education and career guide">
+    <header className="mesa-toolbar">
+      <div className="mesa-tools">
+        <button type="button" className="mesa-new" disabled={locked} onClick={newConversation}>
+          <LuPlus aria-hidden="true" />New conversation
         </button>
-        {session && <div className="mesa-tools">
-          <button type="button" aria-expanded={showContext} onClick={() => setShowContext(!showContext)}><LuSettings2 aria-hidden="true" /> Preferences</button>
-          <details className="mesa-session-menu"><summary>Conversation options</summary><div>
-            {signedIn && <button type="button" disabled={locked} onClick={changeHistory}>{session.retain_history ? "Turn off conversation history" : "Keep for 30 days"}</button>}
-            {signedIn && <button type="button" disabled={locked} onClick={() => withSession(async () => setScenarioList(await listScenarios(session)))}>View saved scenarios</button>}
-            <button type="button" disabled={locked} onClick={() => setShowDelete(true)}>Delete conversation</button>
-          </div></details>
-        </div>}
-      </header>
-      {showContext && session && <details className="mesa-context" open>
-        <summary>Conversation preferences</summary>
-        <ContextForm key={JSON.stringify(session.context)} context={session.context} onSave={saveContext} busy={locked} />
-      </details>}
-      {scenarioList && <div className="mesa-scenarios">
-        <div><h2>Saved What-If scenarios</h2><button type="button" onClick={() => setScenarioList(null)}>Close</button></div>
-        {scenarioList.length ? scenarioList.map(({ id, comparison }) => <MesaTable key={id} table={comparison} />) : <p>No saved scenarios in this conversation.</p>}
-      </div>}
-      {!turns.length && !pending && <div className="mesa-welcome">
-        <img src="/assets/mesa-avatar.svg" className="mesa-hero-avatar" alt="" width="76" height="76" />
-        <h1>Meet Mesa — Your AI Education Guide</h1>
-        <p className="mesa-tagline">Your future starts with a question.</p>
-        <p className="mesa-intro">Hi! I’m Mesa, your AI education and career guide. Whether you’re exploring colleges, choosing a program, comparing costs, or planning your future, I’m here to help you every step of the way.</p>
-        <h2>What would you like to explore today?</h2>
-        <div className="mesa-starters">{topics.filter(([, title]) => title).map(([name, title, help, question, Icon]) =>
-          <button key={name} type="button" disabled={locked} onClick={() => ask(question)}>
-            <span className="mesa-starter-icon"><Icon aria-hidden="true" /></span>
-            <span><strong>{title}</strong><small>{help}</small></span><LuArrowUpRightIcon />
-          </button>)}</div>
-        <div className="mesa-quick" aria-label="Example questions">{starters.map((question) =>
-          <button key={question} type="button" disabled={locked} onClick={() => ask(question)}>{question}</button>)}</div>
-      </div>}
-      {(turns.length > 0 || pending) && <div className="mesa-messages" role="log" aria-label="Conversation" aria-live="polite">
-        {turns.map((turn, index) => <article key={turn.id}>
-          <p className="mesa-student-message">{turn.message}</p>
-          <MesaReply answer={turn.answer} current={index === turns.length - 1 && !pending} busy={locked} onChoice={choose} onReview={setAction} />
-        </article>)}
-        {pending && <><p className="mesa-student-message">{pending}</p><p role="status" className="mesa-waiting">Mesa is preparing your answer…</p></>}
-        <div ref={bottom} />
-      </div>}
-      <div className="mesa-compose-area">
-        {notice && <p className="mesa-notice" role="status">{notice}</p>}
-        {error && <p className="mesa-notice mesa-error" role="alert">{error}</p>}
-        {retry && !locked && <button type="button" className="mesa-text-action" onClick={() => send(retry)}>Retry last question</button>}
-        <form className="mesa-composer" onSubmit={(event) => { event.preventDefault(); ask(draft); }}>
-          <textarea aria-label="Ask Mesa" ref={composer} placeholder="Ask Mesa anything about your education..." value={draft} rows={2} maxLength={2000} onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-                event.preventDefault(); if (!locked) ask(draft);
-              }
-            }} />
-          {pending ? <button type="button" className="mesa-primary" aria-label="Stop waiting for answer" onClick={() => request.current?.abort()}><LuSquare /></button>
-            : <button type="submit" className="mesa-primary" disabled={locked || !draft.trim()} aria-label="Send question"><LuSend /></button>}
-        </form>
-        <footer>Mesa provides educational guidance. Verify important academic, admission, and financial decisions with your college advisor.</footer>
+        <details className="mesa-menu mesa-history" name="mesa-toolbar-menu" ref={historyMenu}>
+          <summary><LuHistory aria-hidden="true" />Recent conversations<LuChevronDown className="mesa-menu-chevron" aria-hidden="true" /></summary>
+          <div>
+            {signedIn && recent.length ? <ul>{recent.map((entry) => <li key={entry.id}>
+              <button type="button" disabled={locked} onClick={() => open(entry.id)}>
+                <LuMessageCircle aria-hidden="true" />{entry.title}
+              </button>
+            </li>)}</ul> : <p>{signedIn
+              ? "Choose “Keep for 30 days” in a conversation to see it here."
+              : "Sign in to keep conversations you want to revisit."}</p>}
+            {!signedIn && <Link to="/login?next=%2Fmesa">Sign in <LuArrowRight aria-hidden="true" /></Link>}
+          </div>
+        </details>
       </div>
-    </section>
+      {session && <div className="mesa-tools">
+        <button type="button" aria-expanded={showContext} onClick={() => setShowContext(!showContext)}><LuSettings2 aria-hidden="true" /> Preferences</button>
+        <details className="mesa-menu mesa-session-menu" name="mesa-toolbar-menu"><summary>Conversation options</summary><div>
+          {signedIn && <button type="button" disabled={locked} onClick={changeHistory}>{session.retain_history ? "Turn off conversation history" : "Keep for 30 days"}</button>}
+          {signedIn && <button type="button" disabled={locked} onClick={() => withSession(async () => setScenarioList(await listScenarios(session)))}>View saved scenarios</button>}
+          <button type="button" disabled={locked} onClick={() => setShowDelete(true)}>Delete conversation</button>
+        </div></details>
+      </div>}
+    </header>
+    {showContext && session && <details className="mesa-context" open>
+      <summary>Conversation preferences</summary>
+      <ContextForm key={JSON.stringify(session.context)} context={session.context} onSave={saveContext} busy={locked} />
+    </details>}
+    {scenarioList && <div className="mesa-scenarios">
+      <div><h2>Saved What-If scenarios</h2><button type="button" onClick={() => setScenarioList(null)}>Close</button></div>
+      {scenarioList.length ? scenarioList.map(({ id, comparison }) => <MesaTable key={id} table={comparison} />) : <p>No saved scenarios in this conversation.</p>}
+    </div>}
+    {!turns.length && !pending && <div className="mesa-welcome">
+      <div className="mesa-welcome-heading">
+        <img src="/assets/mesa-avatar.svg" className="mesa-hero-avatar" alt="" width="60" height="60" />
+        <div>
+          <h1>Meet Mesa — Your AI Education Guide</h1>
+          <p className="mesa-tagline">Your future starts with a question.</p>
+        </div>
+      </div>
+      <p className="mesa-intro">Hi! I’m Mesa, your AI education and career guide. Whether you’re exploring colleges, choosing a program, comparing costs, or planning your future, I’m here to help you every step of the way.</p>
+      <h2>What would you like to explore today?</h2>
+      <div className="mesa-starters">{topics.map(([title, help, question, Icon]) =>
+        <button key={title} type="button" disabled={locked} onClick={() => ask(question)}>
+          <span className="mesa-starter-icon"><Icon aria-hidden="true" /></span>
+          <span><strong>{title}</strong><small>{help}</small></span><LuArrowRight className="mesa-starter-arrow" aria-hidden="true" />
+        </button>)}</div>
+      <div className="mesa-quick" aria-label="Example questions">{starters.map((question) =>
+        <button key={question} type="button" disabled={locked} onClick={() => ask(question)}>{question}</button>)}</div>
+    </div>}
+    {(turns.length > 0 || pending) && <div className="mesa-messages" role="log" aria-label="Conversation" aria-live="polite">
+      {turns.map((turn, index) => <article key={turn.id}>
+        <p className="mesa-student-message">{turn.message}</p>
+        <MesaReply answer={turn.answer} current={index === turns.length - 1 && !pending} busy={locked} onChoice={choose} onReview={setAction} />
+      </article>)}
+      {pending && <><p className="mesa-student-message">{pending}</p><p role="status" className="mesa-waiting">Mesa is preparing your answer…</p></>}
+      <div ref={bottom} />
+    </div>}
+    <div className="mesa-compose-area">
+      {notice && <p className="mesa-notice" role="status">{notice}</p>}
+      {error && <p className="mesa-notice mesa-error" role="alert">{error}</p>}
+      {retry && !locked && <button type="button" className="mesa-text-action" onClick={() => send(retry)}>Retry last question</button>}
+      <form className="mesa-composer" onSubmit={(event) => { event.preventDefault(); ask(draft); }}>
+        <textarea aria-label="Ask Mesa" ref={composer} placeholder="Ask Mesa anything about your education..." value={draft} rows={2} maxLength={2000} onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault(); if (!locked) ask(draft);
+            }
+          }} />
+        {pending ? <button type="button" className="mesa-primary" aria-label="Stop waiting for answer" onClick={() => request.current?.abort()}><LuSquare /></button>
+          : <button type="submit" className="mesa-primary" disabled={locked || !draft.trim()} aria-label="Send question"><LuSend /></button>}
+      </form>
+      <footer>Mesa provides educational guidance. Verify important academic, admission, and financial decisions with your college advisor.</footer>
+    </div>
     {(action || showDelete) && <dialog ref={dialog} className="mesa-dialog" aria-labelledby="mesa-dialog-title" onCancel={closeDialog}>
       <h2 id="mesa-dialog-title">{showDelete ? "Delete conversation?" : "Review What-If scenario"}</h2>
       <p>{showDelete ? "This will remove this chat and its saved scenarios." : action.description}</p>
@@ -268,9 +269,5 @@ export default function MesaPage() {
         <button type="button" className="mesa-primary" disabled={busy} onClick={confirm}>{showDelete ? "Delete conversation" : "Confirm and save"}</button></div>
       {error && <p role="alert">{error}</p>}
     </dialog>}
-  </div>;
-}
-
-function LuArrowUpRightIcon() {
-  return <LuArrowRight className="mesa-starter-arrow" aria-hidden="true" />;
+  </section>;
 }

@@ -3,8 +3,9 @@
   --mesa-muted: #516b63;
   --mesa-green: #1b6654;
   --mesa-line: #dce8e0;
-  display: grid;
-  grid-template-columns: 214px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  min-width: 10vw;
   min-height: 100vh;
   color: var(--mesa-ink);
   background: #f9faf6;
@@ -12,40 +13,35 @@
 .mesa-shell button, .mesa-shell a, .mesa-shell summary { touch-action: manipulation; }
 .mesa-shell :focus-visible { outline: 3px solid #1b6654; outline-offset: 3px; }
 .mesa-shell button:disabled { cursor: not-allowed; opacity: .55; }
-.mesa-sidebar { padding: 26px 16px; border-right: 1px solid var(--mesa-line); background: #f0f5ee; }
-.mesa-sidebar-title { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; padding: 0 5px; font-size: 17px; }
-.mesa-close-menu, .mesa-menu { display: none; }
-.mesa-desktop-menu { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; }
 .mesa-new, .mesa-primary { background: var(--mesa-green); color: #fff; font-weight: 650; }
-.mesa-new { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 43px; border-radius: 10px; font-size: 13px; }
+.mesa-new { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 7px 12px; border-radius: 9px; }
 .mesa-new:hover, .mesa-primary:hover { background: #124c3e; }
-.mesa-sidebar nav { display: grid; gap: 3px; margin-top: 23px; }
-.mesa-sidebar nav button, .mesa-history button { display: flex; align-items: center; gap: 10px; min-height: 41px; padding: 7px 8px; border-radius: 8px; font-size: 12px; text-align: left; }
-.mesa-sidebar nav svg, .mesa-history svg { font-size: 16px; flex: none; color: var(--mesa-green); }
-.mesa-sidebar nav button:hover, .mesa-history button:hover { background: #e2eee4; }
-.mesa-history { margin-top: 28px; padding: 17px 6px 0; border-top: 1px solid #d5e1d7; }
-.mesa-history h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; }
-.mesa-history p { margin: 0; color: var(--mesa-muted); font-size: 12px; line-height: 1.55; }
-.mesa-history a { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; color: var(--mesa-green); text-decoration: underline; }
-.mesa-workspace { min-width: 0; display: flex; flex-direction: column; }
-.mesa-toolbar { display: flex; justify-content: space-between; align-items: center; min-height: 56px; gap: 10px; border-bottom: 1px solid var(--mesa-line); padding: 9px 24px; background: #fff; }
+.mesa-toolbar { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; min-height: 56px; gap: 8px; border-bottom: 1px solid var(--mesa-line); padding: 9px 24px; background: #fff; }
 .mesa-toolbar button, .mesa-toolbar summary { font-size: 12px; font-weight: 650; }
-.mesa-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.mesa-tools button, .mesa-menu { align-items: center; gap: 5px; }
-.mesa-tools > button { display: inline-flex; }
-.mesa-session-menu { position: relative; }
-.mesa-session-menu summary, .mesa-context summary, .mesa-suggestion-list summary { cursor: pointer; }
-.mesa-session-menu > div { position: absolute; z-index: 2; right: 0; min-width: 202px; margin-top: 7px; padding: 5px; background: white; border: 1px solid var(--mesa-line); border-radius: 10px; box-shadow: 0 6px 15px #133d3320; }
-.mesa-session-menu button { display: block; width: 100%; min-height: 38px; padding: 7px 9px; text-align: left; border-radius: 6px; }
-.mesa-session-menu button:hover { background: #eaf3ed; }
-.mesa-welcome { width: min(100%, 796px); margin: auto; padding: 49px 25px 34px; }
-.mesa-hero-avatar { display: block; box-shadow: 0 8px 22px #244f411a; border-radius: 22px; margin-bottom: 21px; }
+.mesa-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.mesa-tools > button, .mesa-history summary { display: inline-flex; align-items: center; gap: 6px; }
+.mesa-menu { position: relative; }
+.mesa-history[open] .mesa-menu-chevron { transform: rotate(180deg); }
+.mesa-menu summary, .mesa-context summary, .mesa-suggestion-list summary { cursor: pointer; }
+.mesa-menu summary, .mesa-tools > button:not(.mesa-new) { min-height: 40px; padding: 9px 10px; border-radius: 8px; }
+.mesa-menu summary:hover, .mesa-tools > button:not(.mesa-new):hover { background: #eaf3ed; }
+.mesa-menu > div { position: absolute; z-index: 2; width: 244px; margin-top: 7px; padding: 6px; background: white; border: 1px solid var(--mesa-line); border-radius: 10px; box-shadow: 0 6px 15px #133d3320; }
+.mesa-session-menu > div { inset-inline-end: 0; }
+.mesa-menu li + li { margin-top: 2px; }
+.mesa-menu button { display: flex; align-items: center; gap: 7px; width: 100%; min-height: 38px; padding: 7px 9px; text-align: left; border-radius: 6px; }
+.mesa-menu button:hover { background: #eaf3ed; }
+.mesa-history > div { max-height: min(24rem, 60vh); overflow: auto; }
+.mesa-history p { margin: 4px 5px; color: var(--mesa-muted); font-size: 12px; line-height: 1.55; }
+.mesa-history a { display: inline-flex; align-items: center; gap: 6px; margin: 6px 5px; color: var(--mesa-green); font-size: 13px; text-decoration: underline; }
+.mesa-welcome { width: min(100%, 1280px); margin: auto; padding: 22px 16px 20px; }
+.mesa-welcome-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.mesa-hero-avatar { flex: none; border-radius: 17px; box-shadow: 0 8px 22px #244f411a; }
 .mesa-welcome h1 { margin: 0; font-size: clamp(25px, 3.1vw, 40px); font-weight: 750; line-height: 1.14; letter-spacing: -.045em; }
-.mesa-tagline { margin: 12px 0 9px; font-size: 16px; font-weight: 650; color: var(--mesa-green); }
-.mesa-intro { max-width: 62ch; margin: 0; color: var(--mesa-muted); font-size: 14px; line-height: 1.7; }
-.mesa-welcome h2 { margin: 24px 0 12px; font-size: 14px; font-weight: 700; }
+.mesa-tagline { margin: 5px 0 0; font-size: 15px; font-weight: 650; color: var(--mesa-green); }
+.mesa-intro { max-width: 84ch; margin: 0; color: var(--mesa-muted); font-size: 14px; line-height: 1.7; }
+.mesa-welcome h2 { margin: 16px 0 10px; font-size: 14px; font-weight: 700; }
 .mesa-starters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.mesa-starters button { width: 100%; min-width: 0; min-height: 75px; display: grid; grid-template-columns: 36px 1fr auto; gap: 11px; align-items: center; padding: 11px 12px; text-align: left; border: 1px solid var(--mesa-line); border-radius: 12px; background: white; }
+.mesa-starters button { width: 100%; min-width: 0; min-height: 62px; display: grid; grid-template-columns: 36px 1fr auto; gap: 11px; align-items: center; padding: 11px 12px; text-align: left; border: 1px solid var(--mesa-line); border-radius: 12px; background: white; }
 .mesa-starters button:hover { border-color: #8cbcaa; background: #f2f8f3; }
 .mesa-starter-icon { width: 36px; height: 36px; background: #e9f4ed; border-radius: 10px; display: grid; place-items: center; color: var(--mesa-green); font-size: 18px; }
 .mesa-starters button:nth-child(3n) .mesa-starter-icon { color: #795033; background: #f7eee2; }
@@ -109,22 +105,16 @@
 .mesa-dialog h2 { font-size: 19px; font-weight: 700; }
 .mesa-dialog p { margin-top: 9px; font-size: 14px; }
 .mesa-dialog-actions { margin-top: 18px; display: flex; justify-content: end; gap: 16px; }
-@media (min-width: 1200px) {
-  .mesa-sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
-  .mesa-sidebar-collapsed .mesa-sidebar { display: none; }
-}
-@media (max-width: 1199px) {
-  .mesa-shell { grid-template-columns: minmax(0, 1fr); }
-  .mesa-sidebar { display: none; }
-  .mesa-sidebar-open { display: block; position: fixed; z-index: 30; left: 0; top: 0; bottom: 0; width: min(270px, 85vw); overflow: auto; box-shadow: 0 0 0 100vmax #0c2c2838; }
-  .mesa-close-menu { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-left: auto; }
-  .mesa-menu { display: inline-flex; min-height: 40px; }
-  .mesa-desktop-menu { display: none; }
+@media (min-width: 760px) and (max-width: 1023px), (min-width: 1200px) {
+  .mesa-starters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 600px) {
   .mesa-toolbar { padding-inline: 13px; }
-  .mesa-welcome { padding: 27px 15px 20px; }
-  .mesa-hero-avatar { width: 59px; height: 59px; margin-bottom: 13px; }
+  .mesa-menu { position: static; }
+  .mesa-menu > div { inset: 100% 13px auto; width: auto; }
+  .mesa-welcome { padding: 18px 15px 20px; }
+  .mesa-welcome-heading { gap: 11px; }
+  .mesa-hero-avatar { width: 46px; height: 46px; border-radius: 13px; }
   .mesa-starters button { grid-template-columns: 29px 1fr; padding: 7px; gap: 7px; }
   .mesa-starter-icon { width: 29px; height: 29px; font-size: 15px; }
   .mesa-starter-arrow { display: none; }

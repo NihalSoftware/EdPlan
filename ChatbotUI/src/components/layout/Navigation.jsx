@@ -5,6 +5,7 @@ import {
 	FaBookOpen,
 	FaBuildingColumns,
 	FaClipboardList,
+	FaCodeBranch,
 	FaHouse,
 	FaRegBookmark,
 	FaRegCompass,
@@ -103,7 +104,7 @@ const Navigation = ({ open, setOpen }) => {
 				{/* <NavItem to="/schedule-generator" label="Schedule Generator" icon={FaCalendarAlt} onClick={closeMenu} /> */}
 				<NavItem to="/view" label="Saved Plans" icon={FaRegBookmark} onClick={closeMenu} />
 				<NavItem to="/financial-aid" label="Financial Aid" icon={FaBookOpen} onClick={closeMenu} />
-				<NavItem to="/what-if-analysis" label="What If Analysis" icon={FaWandMagicSparkles} onClick={closeMenu} />
+				<NavItem to="/what-if-analysis" label="What If Analysis" icon={FaCodeBranch} onClick={closeMenu} />
 				<NavItem to="/mesa" label="MESA AI" icon={FaWandMagicSparkles} onClick={closeMenu} />
 			</nav>
 			<footer className="site-navigation-footer border-t border-slate-50">
