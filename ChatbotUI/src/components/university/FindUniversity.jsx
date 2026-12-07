@@ -415,12 +415,36 @@ const FindUniversity = ({ onSelectProgram }) => {
 					onSubmit={handleSearch}
 					className="flex flex-col md:flex-row gap-3"
 				>
-					<input
-						value={searchTerm}
-						onChange={(event) => setSearchTerm(event.target.value)}
-						className="px-4 py-2 rounded-lg border border-slate-200 md:w-[500px] text-center"
-						placeholder="Search by University Name"
-					/>
+					
+<select
+    value={searchTerm}
+    onChange={(event) => setSearchTerm(event.target.value)}
+    className="px-4 py-2 rounded-lg border border-slate-200 md:w-[500px]"
+>
+    <option value="">Select University</option>
+    {[
+        "New Mexico State University",
+        "Santa Fe Community College",
+        "Luna Community College",
+        "Eastern New Mexico University",
+        "Central New Mexico Community College",
+        "Clovis Community College",
+        "Navajo Technical University",
+        "New Mexico Highlands University",
+        "New Mexico Institute of Mining Technology",
+        "New Mexico Junior College",
+        "San Juan College",
+        "Southeast New Mexico College",
+        "University of New Mexico",
+        "University of New Mexico - Main Campus",
+        "Northern New Mexico College"
+    ].map((university) => (
+        <option key={university} value={university}>
+            {university}
+        </option>
+    ))}
+</select>
+
 					{/* <select
 						value={stateFilter}
 						onChange={(event) => setStateFilter(event.target.value)}

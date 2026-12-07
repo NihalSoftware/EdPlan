@@ -236,6 +236,11 @@ td:first-child { font-weight: 500; }
   ];
   var START_TERMS = TERMS.slice(0, 3);
   var DEFAULTS = { major: 0, minor: 0, term: 0 };
+  var appliedScenario = {
+  major: DEFAULTS.major,
+  minor: DEFAULTS.minor,
+  term: DEFAULTS.term
+};
 
   var $ = function (id) { return document.getElementById(id); };
   var major = $("major"), minor = $("minor"), term = $("term");
@@ -255,7 +260,9 @@ td:first-child { font-weight: 500; }
   }
 
   function render() {
-    var m = MAJORS[+major.value], mn = MINORS[+minor.value], start = +term.value;
+    var m = MAJORS[appliedScenario.major];
+    var mn = MINORS[appliedScenario.minor];
+    var start = appliedScenario.term;
     var coreDelta = m.core - BASE_CORE;
     var elec = Math.max(0, ELECTIVES - Math.round(mn.credits / 3));
     var elecDelta = ELECTIVES - elec;
@@ -278,7 +285,7 @@ td:first-child { font-weight: 500; }
     $("t-rem").textContent = remaining;
     $("t-req").textContent = m.reqs;
     $("t-grad").textContent = TERMS[gradIdx];
-    $("prog-label").innerHTML = "Degree progress &middot; " + APPLIED + " of " + TOTAL + " credits applied";
+    $("prog-label").innerHTML = "TEST UPDATE";
     $("fill").style.width = pct + "%";
     $("pct").textContent = pct + "%";
     $("track").setAttribute("aria-valuenow", pct);
@@ -293,17 +300,71 @@ td:first-child { font-weight: 500; }
     $("timeline").innerHTML = html;
   }
 
-  $("run").addEventListener("click", render);
-  [major, minor, term].forEach(function (s) { s.addEventListener("change", render); });
+  
+  // Run analysis only when the button is clicked
+  $("run").addEventListener("click", function () {
+    var majorIndex = Number(major.value);
+    var minorIndex = Number(minor.value);
+    var termIndex = Number(term.value);
+
+    if (
+      !Number.isInteger(majorIndex) ||
+      !MAJORS[majorIndex] ||
+      !Number.isInteger(minorIndex) ||
+      !MINORS[minorIndex] ||
+      !Number.isInteger(termIndex) ||
+      !START_TERMS[termIndex]
+    ) {
+      $("toast").textContent = "Please select valid scenario options.";
+      return;
+    }
+
+    appliedScenario.major = majorIndex;
+    appliedScenario.minor = minorIndex;
+    appliedScenario.term = termIndex;
+
+    render();
+
+    $("toast").textContent =
+      "Analysis completed successfully for " +
+      MAJORS[majorIndex].name + "!";
+  });
+
+  // Changing dropdowns only clears the message
+  [major, minor, term].forEach(function (select) {
+    select.addEventListener("change", function () {
+      $("toast").textContent = "";
+    });
+  });
+
+  // Reset scenario
   $("reset").addEventListener("click", function () {
-    major.value = DEFAULTS.major; minor.value = DEFAULTS.minor; term.value = DEFAULTS.term;
-    $("toast").textContent = ""; render();
+    major.value = DEFAULTS.major;
+    minor.value = DEFAULTS.minor;
+    term.value = DEFAULTS.term;
+
+    appliedScenario.major = DEFAULTS.major;
+    appliedScenario.minor = DEFAULTS.minor;
+    appliedScenario.term = DEFAULTS.term;
+
+    $("toast").textContent = "";
+    render();
   });
+
+  // Save scenario
   $("save").addEventListener("click", function () {
-    var m = MAJORS[+major.value].name, mn = MINORS[+minor.value].name;
-    $("toast").textContent = "Scenario saved: " + m + (mn === "None" ? "" : " with a " + mn + " minor") + ", starting " + TERMS[+term.value] + ".";
+    var m = MAJORS[+major.value].name;
+    var mn = MINORS[+minor.value].name;
+
+    $("toast").textContent =
+      "Scenario saved: " + m +
+      (mn === "None" ? "" : " with a " + mn + " minor") +
+      ", starting " + TERMS[+term.value] + ".";
   });
+
+  // Show initial overview
   render();
+
 })();
 </script>
 
